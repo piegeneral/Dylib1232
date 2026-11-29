@@ -1,0 +1,46 @@
+
+name: Build Dylib IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build Dylib
+        run: |
+          xcodebuild \
+            -project Dylib.xcodeproj \
+            -scheme Dylib \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Dylib.app Payload/
+          mkdir -p output
+          cd Payload
+          zip -r ../output/Dylib-unsigned.ipa Dylib.app
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dylib-unsigned-IPA
+          path: output/Dylib-unsigned.ipa
