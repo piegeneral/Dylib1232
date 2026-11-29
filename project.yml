@@ -2,7 +2,7 @@
 name: Dylib
 
 options:
-  bundleIdPrefix: com.piegeneral
+  bundleIdPrefix: com.piegeneral.dylib
   deploymentTarget:
     iOS: "16.0"
 
